@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Reservas - HotelierPro</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+<header class="header">
+    <a th:href="@{/dashboard}" class="logo">HotelierPro</a>
+    <nav class="user-nav">
+        <a th:href="@{/dashboard}" class="nav-link">Dashboard</a>
+    </nav>
+</header>
+
+<main class="main-content">
+    <div class="content-header">
+        <h2>Minhas Reservas</h2>
+        <p>Seu histórico de estadias e viagens planejadas.</p>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success animate-on-scroll" th:text="${successMessage}"></div>
+
+    <div class="reservas-list" th:if="${!reservas.isEmpty( )}">
+        <div class="reserva-item animate-on-scroll" th:each="reserva, iterStat : ${reservas}" th:style="'transition-delay: ' + ${iterStat.index * 100} + 'ms'">
+            <img th:src="${reserva.quarto.hotel.imagemUrl}" alt="Imagem do hotel" class="reserva-item-image"/>
+            <div class="reserva-item-content">
+                <div class="reserva-info">
+                    <h4 th:text="${reserva.quarto.hotel.nome}"></h4>
+                    <p><i data-feather="home" style="width:16px;"></i> Quarto <span th:text="${reserva.quarto.numero}"></span> - <span class="reserva-type" th:text="${reserva.quarto.tipo}"></span></p>
+                    <p><i data-feather="calendar" style="width:16px;"></i> <span th:text="${#temporals.format(reserva.dataEntrada, 'dd/MM/yy')}"></span> a <span th:text="${#temporals.format(reserva.dataSaida, 'dd/MM/yy')}"></span></p>
+                </div>
+                <div class="reserva-details">
+                    <p class="reserva-status" th:text="${reserva.status}"></p>
+                    <p class="reserva-total" th:text="'R$ ' + ${#numbers.formatDecimal(reserva.valorTotal, 1, 'POINT', 2, 'COMMA')}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="empty-state animate-on-scroll" th:if="${reservas.isEmpty()}">
+        <p>Você ainda não possui nenhuma reserva.</p>
+        <a th:href="@{/dashboard}" class="btn btn-primary">
+            <i data-feather="search"></i> Encontrar Hotéis
+        </a>
+    </div>
+</main>
+
+<script th:src="@{/js/script.js}"></script>
+<script>
+    feather.replace();
+</script>
+</body>
+</html>

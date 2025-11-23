@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - HotelierPro</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="auth-wrapper">
+<div class="auth-container">
+    <h1>HotelierPro</h1>
+    <p>Bem-vindo! Selecione seu tipo de acesso.</p>
+
+    <div class="login-tabs">
+        <div id="user-tab" class="tab-link active">Hóspede</div>
+        <div id="admin-tab" class="tab-link">Administrador</div>
+    </div>
+
+    <div th:if="${param.error}" class="alert alert-error">
+        Email ou senha inválidos.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-success">
+        Você foi desconectado com sucesso.
+    </div>
+
+    <!-- Formulário de Hóspede -->
+    <form id="user-form" class="login-form active" th:action="@{/user-login}" method="post">
+        <div class="input-group">
+            <label for="user-email">Email</label>
+            <input type="email" id="user-email" name="username" required>
+        </div>
+        <div class="input-group">
+            <label for="user-password">Senha</label>
+            <input type="password" id="user-password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i data-feather="log-in"></i> Entrar
+        </button>
+        <div class="auth-switch">
+            <span>Não tem uma conta? <a th:href="@{/register}">Cadastre-se</a></span>
+        </div>
+    </form>
+
+    <!-- Formulário de Admin -->
+    <form id="admin-form" class="login-form" th:action="@{/admin-login}" method="post">
+        <div class="input-group">
+            <label for="admin-email">Email de Administrador</label>
+            <input type="email" id="admin-email" name="username" required>
+        </div>
+        <div class="input-group">
+            <label for="admin-password">Senha</label>
+            <input type="password" id="admin-password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i data-feather="shield"></i> Acessar Painel
+        </button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function ( ) {
+        const userTab = document.getElementById('user-tab');
+        const adminTab = document.getElementById('admin-tab');
+        const userForm = document.getElementById('user-form');
+        const adminForm = document.getElementById('admin-form');
+
+        function showUserForm() {
+            userForm.classList.add('active');
+            adminForm.classList.remove('active');
+            userTab.classList.add('active');
+            adminTab.classList.remove('active');
+        }
+
+        function showAdminForm() {
+            adminForm.classList.add('active');
+            userForm.classList.remove('active');
+            adminTab.classList.add('active');
+            userTab.classList.remove('active');
+        }
+
+        userTab.addEventListener('click', showUserForm);
+        adminTab.addEventListener('click', showAdminForm);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const typeParam = urlParams.get('type');
+        if (typeParam === 'admin') {
+            showAdminForm();
+        } else {
+            showUserForm();
+        }
+
+        feather.replace();
+    });
+</script>
+</body>
+</html>

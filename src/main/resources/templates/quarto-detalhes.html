@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quartos do Hotel - <span th:text="${hotel.nome}"></span></title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="header">
+    <a th:href="@{/dashboard}" class="logo">HotelierPro</a>
+    <nav class="user-nav">
+        <a th:href="@{/minhas-reservas}" class="nav-link">Minhas Reservas</a>
+    </nav>
+</header>
+
+<main class="main-content">
+    <h1 th:text="'Quartos Disponíveis no ' + ${hotel.nome}"></h1>
+    <div class="room-list-container">
+        <div th:each="quarto : ${quartos}" class="room-card">
+            <img th:src="${hotel.imagemUrl}" alt="Imagem do quarto" class="room-card-image"/>
+            <div class="room-card-content">
+                <h3 th:text="'Quarto ' + ${quarto.numero}"></h3>
+                <p th:text="${quarto.tipo}"></p>
+                <p th:text="'R$ ' + ${#numbers.formatDecimal(quarto.precoPorNoite, 1, 'POINT', 2, 'COMMA' )} + ' / noite'"></p>
+
+                <a th:href="@{/quarto/{id}(id=${quarto.id})}" class="btn btn-secondary">Ver Detalhes</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

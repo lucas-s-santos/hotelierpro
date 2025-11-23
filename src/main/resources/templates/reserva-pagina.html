@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fazer Reserva - HotelierPro</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+<header class="header">
+    <a th:href="@{/dashboard}" class="logo">HotelierPro</a>
+    <nav class="user-nav">
+        <a th:href="@{/minhas-reservas}" class="nav-link">Minhas Reservas</a>
+    </nav>
+</header>
+
+<main class="main-content">
+    <div class="details-page-grid">
+        <div class="room-details-card animate-on-scroll">
+            <img th:src="${quarto.hotel.imagemUrl}" alt="Imagem do quarto" class="room-image-header"/>
+            <div class="room-details-content">
+                <h2 th:text="'Quarto ' + ${quarto.numero}"></h2>
+                <p class="room-type-detail" th:text="${quarto.tipo}"></p>
+                <p class="room-price-detail" th:text="'R$ ' + ${#numbers.formatDecimal(quarto.precoPorNoite, 1, 'POINT', 2, 'COMMA'  )} + ' / noite'"></p>
+                <ul class="room-amenities">
+                    <li><i data-feather="wifi"></i> Wi-Fi Grátis</li>
+                    <li><i data-feather="tv"></i> TV de Tela Plana</li>
+                    <li><i data-feather="wind"></i> Ar Condicionado</li>
+                    <li><i data-feather="coffee"></i> Café da Manhã</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="booking-form-card animate-on-scroll" style="transition-delay: 150ms;">
+            <h3>Faça sua Reserva</h3>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+            <form th:action="@{/reservar}" th:object="${reservaDTO}" method="post">
+                <input type="hidden" name="quartoId" th:value="${quarto.id}" />
+                <div class="input-group">
+                    <label for="dataEntrada">Check-in</label>
+                    <input type="date" id="dataEntrada" th:field="*{dataEntrada}" required>
+                </div>
+                <div class="input-group">
+                    <label for="dataSaida">Check-out</label>
+                    <input type="date" id="dataSaida" th:field="*{dataSaida}" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i data-feather="calendar"></i> Confirmar Reserva
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/js/script.js}"></script>
+<script>
+    feather.replace();
+</script>
+</body>
+</html>

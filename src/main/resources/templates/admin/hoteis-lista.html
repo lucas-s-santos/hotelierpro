@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Hotéis - Admin HotelierPro</title>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap' );
+        :root {
+            --primary-color: #3652AD; --secondary-color: #280274; --accent-color: #E9A820;
+            --background-color: #F8F9FD; --surface-color: #FFFFFF; --text-primary: #121212;
+            --text-secondary: #5F6368; --border-color: #E0E0E0; --success: #1E8E3E; --error: #D93025;
+            --shadow-light: 0 4px 15px rgba(0, 0, 0, 0.05); --shadow-medium: 0 8px 25px rgba(54, 82, 173, 0.1);
+            --border-radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--background-color); color: var(--text-primary); }
+        .admin-body { display: flex; background-color: var(--background-color); }
+        .sidebar { width: 260px; background: var(--secondary-color); color: white; display: flex; flex-direction: column; padding: 1.5rem; height: 100vh; position: fixed; flex-shrink: 0; }
+        .sidebar-header { text-align: center; margin-bottom: 2.5rem; }
+        .sidebar-header .logo { font-size: 1.8rem; font-weight: 800; color: white; text-decoration: none; }
+        .sidebar-nav { list-style: none; padding: 0; flex-grow: 1; }
+        .sidebar-nav li a { display: flex; align-items: center; gap: 1rem; padding: 1rem; color: #e0e0e0; text-decoration: none; border-radius: var(--border-radius); transition: background-color 0.3s, color 0.3s; font-weight: 500; }
+        .sidebar-nav li a:hover, .sidebar-nav li a.active { background-color: rgba(255, 255, 255, 0.1); color: white; }
+        .sidebar-footer { text-align: center; }
+        .btn-logout { background: none; border: none; color: #e0e0e0; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; padding: 0.5rem 1rem; border-radius: 20px; transition: all 0.3s ease; width: 100%; justify-content: center; }
+        .btn-logout:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .admin-main-content { margin-left: 260px; width: calc(100% - 260px); padding: 2rem; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+        .content-header { text-align: left; }
+        .content-header h2 { font-size: 2.2rem; font-weight: 700; }
+        .content-header p { font-size: 1.1rem; color: var(--text-secondary); }
+        .btn { padding: 0.8rem 1.5rem; border-radius: var(--border-radius); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; border: none; }
+        .btn-primary { background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)); color: white; }
+        .btn-secondary { background-color: #f0f0f0; color: var(--text-primary); border: 1px solid var(--border-color); }
+        .btn-danger { background-color: var(--error); color: white; }
+        .admin-table { width: 100%; border-collapse: collapse; background-color: var(--surface-color); border-radius: var(--border-radius); overflow: hidden; box-shadow: var(--shadow-light); }
+        .admin-table th, .admin-table td { padding: 1.2rem 1.5rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .admin-table th { background-color: #f8f9fa; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); }
+        .admin-table td img { width: 100px; height: 60px; object-fit: cover; border-radius: 8px; }
+        .admin-table tr:last-child td { border-bottom: none; }
+        .admin-table tr:hover { background-color: #f8f9fd; }
+        .actions-cell { display: flex; align-items: center; gap: 0.5rem; }
+        .alert { padding: 1rem; margin-bottom: 1.5rem; border-radius: var(--border-radius); font-weight: 500; }
+        .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    </style>
+</head>
+<body class="admin-body">
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <a th:href="@{/admin/dashboard}" class="logo">HotelierPro</a>
+    </div>
+    <ul class="sidebar-nav">
+        <li><a th:href="@{/admin/dashboard}"><i data-feather="home"></i> Dashboard</a></li>
+        <li><a th:href="@{/admin/hoteis}" class="active"><i data-feather="archive"></i> Hotéis</a></li>
+    </ul>
+    <div class="sidebar-footer">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-logout">
+                <i data-feather="log-out"></i> Sair
+            </button>
+        </form>
+    </div>
+</aside>
+
+<main class="admin-main-content">
+    <div class="admin-header">
+        <div class="content-header">
+            <h2>Gerenciamento de Hotéis</h2>
+            <p>Adicione, edite ou gerencie os quartos de cada hotel.</p>
+        </div>
+        <a th:href="@{/admin/hoteis/novo}" class="btn btn-primary">
+            <i data-feather="plus"></i> Adicionar Hotel
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div>
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>Imagem</th>
+                <th>Nome</th>
+                <th>Cidade</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="hotel : ${hoteis}">
+                <td><img th:src="${hotel.imagemUrl}" alt="Imagem do Hotel"></td>
+                <td th:text="${hotel.nome}">Nome do Hotel</td>
+                <td th:text="${hotel.cidade}">Cidade do Hotel</td>
+                <td class="actions-cell">
+                    <a th:href="@{/admin/hoteis/{id}/gerenciar(id=${hotel.id})}" class="btn btn-primary"><i data-feather="settings"></i></a>
+                    <a th:href="@{/admin/hoteis/editar/{id}(id=${hotel.id})}" class="btn btn-secondary"><i data-feather="edit-2"></i></a>
+                    <form th:action="@{/admin/hoteis/excluir/{id}(id=${hotel.id})}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir este hotel? Todos os quartos associados também serão afetados.');">
+                        <button type="submit" class="btn btn-danger"><i data-feather="trash-2"></i></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+    feather.replace();
+</script>
+</body>
+</html>

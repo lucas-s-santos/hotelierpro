@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - HotelierPro</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+<header class="header">
+    <a th:href="@{/dashboard}" class="logo">HotelierPro</a>
+    <nav class="user-nav">
+        <!-- Links para usuários autenticados -->
+        <div sec:authorize="isAuthenticated( )" style="display: flex; align-items: center; gap: 1.5rem;">
+            <a th:href="@{/minhas-reservas}" class="nav-link">Minhas Reservas</a>
+            <a th:href="@{/hospede/configuracoes}" class="nav-link">Configurações</a>
+            <span class="user-email" sec:authentication="name"></span>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="btn-logout">
+                    <i data-feather="log-out"></i> Sair
+                </button>
+            </form>
+        </div>
+    </nav>
+</header>
+<main class="main-content">
+    <div class="content-header">
+        <h2>Encontre sua Próxima Estadia</h2>
+        <p>Explore nossa seleção de hotéis exclusivos, criados para o seu conforto.</p>
+    </div>
+    <div class="hotel-grid">
+        <div th:each="hotel, iterStat : ${hoteis}" class="hotel-card animate-on-scroll" th:style="'transition-delay: ' + ${iterStat.index * 100} + 'ms'">
+            <div class="hotel-card-image-wrapper">
+                <img th:src="${hotel.imagemUrl}" alt="Imagem do Hotel" class="hotel-card-image">
+            </div>
+            <div class="hotel-card-content">
+                <h3 th:text="${hotel.nome}"></h3>
+                <p><i data-feather="map-pin" style="width:16px; height:16px;"></i> <span th:text="${hotel.cidade}"></span></p>
+                <a th:href="@{/hotel/{id}/quartos(id=${hotel.id})}" class="btn btn-primary">Ver Quartos</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+<script th:src="@{/js/script.js}"></script>
+<script>
+    feather.replace();
+</script>
+
+</html>
